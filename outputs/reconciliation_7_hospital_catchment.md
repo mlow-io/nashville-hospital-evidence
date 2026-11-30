@@ -5,9 +5,9 @@
 
 ## Hospital Patient-Origin Summary
 
-| CCN | Hospital | Hospital ZIP | Total ZIP Rows | Visible ZIPs (`>=11` Cases) | Suppressed `<11` ZIP Rows (`*`) | Visible Medicare Cases | TN ZIP (`37x/38x`) Cases | % Visible From TN ZIPs |
+| CCN | Hospital | Hospital ZIP | Total ZIP Rows | Visible ZIPs (`>=11` Cases) | Suppressed `<11` ZIP Rows (`*`) | Visible Medicare Cases | TN ZIP (ZIP3 `370`–`385`) Cases | % Visible From TN ZIPs |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| `440039` | VANDERBILT UNIVERSITY MEDICAL CENTER | `37232` | 1,717 | 296 | 1,421 | 17,563 | 15,763 | 89.8% |
+| `440039` | VANDERBILT UNIVERSITY MEDICAL CENTER | `37232` | 1,717 | 296 | 1,421 | 17,563 | 15,722 | 89.5% |
 | `440082` | ASCENSION SAINT THOMAS HOSPITAL | `37205` | 1,043 | 203 | 840 | 17,271 | 16,652 | 96.4% |
 | `440161` | TRISTAR CENTENNIAL MEDICAL CENTER | `37203` | 935 | 166 | 769 | 11,775 | 10,912 | 92.7% |
 | `440073` | MAURY REGIONAL HOSPITAL | `38401` | 272 | 42 | 230 | 6,922 | 6,911 | 99.8% |

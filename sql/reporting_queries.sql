@@ -141,9 +141,9 @@ SELECT
     SUM(CASE WHEN h.is_suppressed = 0 THEN 1 ELSE 0 END) AS visible_zip_rows,
     SUM(CASE WHEN h.is_suppressed = 1 THEN 1 ELSE 0 END) AS suppressed_zip_rows,
     SUM(COALESCE(h.parsed_total_cases, 0)) AS visible_medicare_cases,
-    SUM(CASE WHEN SUBSTR(h.zip_cd_of_residence, 1, 2) IN ('37', '38') AND h.is_suppressed = 0 THEN h.parsed_total_cases ELSE 0 END) AS visible_tn_zip_cases,
+    SUM(CASE WHEN SUBSTR(h.zip_cd_of_residence, 1, 3) BETWEEN '370' AND '385' AND h.is_suppressed = 0 THEN h.parsed_total_cases ELSE 0 END) AS visible_tn_zip_cases,
     ROUND(
-        100.0 * SUM(CASE WHEN SUBSTR(h.zip_cd_of_residence, 1, 2) IN ('37', '38') AND h.is_suppressed = 0 THEN h.parsed_total_cases ELSE 0 END)
+        100.0 * SUM(CASE WHEN SUBSTR(h.zip_cd_of_residence, 1, 3) BETWEEN '370' AND '385' AND h.is_suppressed = 0 THEN h.parsed_total_cases ELSE 0 END)
         / NULLIF(SUM(COALESCE(h.parsed_total_cases, 0)), 0),
         1
     ) AS pct_visible_cases_tn_zips

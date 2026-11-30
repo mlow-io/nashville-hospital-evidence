@@ -145,7 +145,7 @@ def run_catchment_build(root: Path, raw_dir: Path, out_dir: Path) -> dict[str, A
         "",
         "## Hospital Patient-Origin Summary",
         "",
-        "| CCN | Hospital | Hospital ZIP | Total ZIP Rows | Visible ZIPs (`>=11` Cases) | Suppressed `<11` ZIP Rows (`*`) | Visible Medicare Cases | TN ZIP (`37x/38x`) Cases | % Visible From TN ZIPs |",
+        "| CCN | Hospital | Hospital ZIP | Total ZIP Rows | Visible ZIPs (`>=11` Cases) | Suppressed `<11` ZIP Rows (`*`) | Visible Medicare Cases | TN ZIP (ZIP3 `370`–`385`) Cases | % Visible From TN ZIPs |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for ccn, fname, hzip, tot_z, vis_z, sup_z, vis_c, tn_c, tn_pct in sum_rows:

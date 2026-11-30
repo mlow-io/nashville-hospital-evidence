@@ -1,6 +1,6 @@
 # S1 Build Receipt
 
-- Generated UTC: `2026-11-24T23:53:27.148048+00:00`
+- Generated UTC: `2026-11-30T08:48:59.324751+00:00`
 - Raw rows scanned: `161,313`
 - Retained in scope: `10`
 - Discarded out of scope: `161,303`
