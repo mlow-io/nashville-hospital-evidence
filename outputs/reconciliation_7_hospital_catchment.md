@@ -1,11 +1,11 @@
 # Reconciliation #7: Five-Hospital Medicare Catchment (`M2` CMS Hospital Service Area 2025)
 
 > [!IMPORTANT]
-> **Scope & Suppression Guardrail:** CMS Hospital Service Area (`8708ca8b-8636-44ed-8303-724cbfaf78ad`) covers **Medicare Fee-for-Service inpatient stays only**—not all-payer market share, not outpatient visits, and not driving/travel time. Patient ZIPs with `<11` Medicare cases are masked with `*` by CMS (`is_suppressed=1`); they remain `NULL` in SQLite (never coerced to `0` or `5`) and are counted explicitly.
+> **Scope, Suppression & Boundary Guardrail:** CMS Hospital Service Area (`8708ca8b-8636-44ed-8303-724cbfaf78ad`) covers **Medicare Fee-for-Service inpatient stays only**—not all-payer market share, not outpatient visits, and not driving/travel time. Patient ZIPs with `<11` Medicare cases are masked with `*` by CMS (`is_suppressed=1`); they remain `NULL` in SQLite (never coerced to `0` or `5`) and are counted explicitly. Tennessee origin is approximated using USPS ZIP3 prefixes `370–385` (excluding Mississippi ZIP3 `386–389`); ZIP3 prefix matching does not resolve rare cross-state boundary ZIPs.
 
 ## Hospital Patient-Origin Summary
 
-| CCN | Hospital | Hospital ZIP | Total ZIP Rows | Visible ZIPs (`>=11` Cases) | Suppressed `<11` ZIP Rows (`*`) | Visible Medicare Cases | TN ZIP (ZIP3 `370`–`385`) Cases | % Visible From TN ZIPs |
+| CCN | Hospital | Hospital ZIP | Total ZIP Rows | Visible ZIPs (`>=11` Cases) | Suppressed `<11` ZIP Rows (`*`) | Visible Medicare Cases | TN ZIP3 (`370–385`) Cases | % Visible From TN ZIP3 |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | `440039` | VANDERBILT UNIVERSITY MEDICAL CENTER | `37232` | 1,717 | 296 | 1,421 | 17,563 | 15,722 | 89.5% |
 | `440082` | ASCENSION SAINT THOMAS HOSPITAL | `37205` | 1,043 | 203 | 840 | 17,271 | 16,652 | 96.4% |

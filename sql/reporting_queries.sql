@@ -132,7 +132,8 @@ FROM cert_2025_summary
 ORDER BY part, unweighted_claim_line_count DESC, error_code;
 
 -- name: hsa_2025_hospital_catchment
--- 2025 Medicare FFS Inpatient Hospital Service Area summary (suppressed '<11' ZIP rows kept NULL, counted explicitly)
+-- 2025 Medicare FFS Inpatient Hospital Service Area summary (suppressed '<11' ZIP rows kept NULL, counted explicitly;
+-- USPS ZIP3 370-385 approximates Tennessee and excludes Mississippi ZIP3 386-389, without resolving rare cross-border ZIPs)
 SELECT
     h.ccn,
     f.facility_name,
@@ -141,10 +142,27 @@ SELECT
     SUM(CASE WHEN h.is_suppressed = 0 THEN 1 ELSE 0 END) AS visible_zip_rows,
     SUM(CASE WHEN h.is_suppressed = 1 THEN 1 ELSE 0 END) AS suppressed_zip_rows,
     SUM(COALESCE(h.parsed_total_cases, 0)) AS visible_medicare_cases,
-    SUM(CASE WHEN SUBSTR(h.zip_cd_of_residence, 1, 3) BETWEEN '370' AND '385' AND h.is_suppressed = 0 THEN h.parsed_total_cases ELSE 0 END) AS visible_tn_zip_cases,
+    SUM(
+        CASE
+            WHEN LENGTH(h.zip_cd_of_residence) = 5
+             AND h.zip_cd_of_residence GLOB '[0-9][0-9][0-9][0-9][0-9]'
+             AND CAST(SUBSTR(h.zip_cd_of_residence, 1, 3) AS INTEGER) BETWEEN 370 AND 385
+             AND h.is_suppressed = 0
+            THEN h.parsed_total_cases
+            ELSE 0
+        END
+    ) AS visible_tn_zip_cases,
     ROUND(
-        100.0 * SUM(CASE WHEN SUBSTR(h.zip_cd_of_residence, 1, 3) BETWEEN '370' AND '385' AND h.is_suppressed = 0 THEN h.parsed_total_cases ELSE 0 END)
-        / NULLIF(SUM(COALESCE(h.parsed_total_cases, 0)), 0),
+        100.0 * SUM(
+            CASE
+                WHEN LENGTH(h.zip_cd_of_residence) = 5
+                 AND h.zip_cd_of_residence GLOB '[0-9][0-9][0-9][0-9][0-9]'
+                 AND CAST(SUBSTR(h.zip_cd_of_residence, 1, 3) AS INTEGER) BETWEEN 370 AND 385
+                 AND h.is_suppressed = 0
+                THEN h.parsed_total_cases
+                ELSE 0
+            END
+        ) / NULLIF(SUM(COALESCE(h.parsed_total_cases, 0)), 0),
         1
     ) AS pct_visible_cases_tn_zips
 FROM hospital_service_area_2025 h

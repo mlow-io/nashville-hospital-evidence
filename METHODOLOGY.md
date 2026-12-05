@@ -1,4 +1,4 @@
-# Methodology Q&A (`S1 → M1 + Sparse Archives + S2 RCM`)
+# Methodology & Measurement Guardrails
 
 Questions and answers on the reasoning behind each reconciliation: grain, weighting, missingness, period overlap and populations.
 
@@ -43,12 +43,12 @@ Questions and answers on the reasoning behind each reconciliation: grain, weight
     Two separate reasons: (a) **Population mismatch** — HCRIS covers *all payers* (commercial, Medicaid, Medicare, self-pay) across *both inpatient and outpatient* services, whereas the DRG file is Medicare FFS inpatient only; (b) **Period mismatch** — TriStar Centennial (`440161`) reports HCRIS on calendar year `01/01–12/31`, while the other four Nashville hospitals report on fiscal year `07/01–06/30`.
 11. **Why do HCRIS Gross Charges shrink by ~70–87% before reaching `Net Patient Revenue`?**
     Contractual allowances (`Less Contractual Allowance and Discounts on Patients' Accounts`) write off the gap between chargemaster list prices and contracted insurer/government fee schedules (`Net Patient Revenue` is what enters the operating ledger before operating expenses).
-12. **In the CMS CERT 2025 file, why are there `163,940` rows across only `37,581` claims — and why isn’t "Insufficient Documentation" a fraud metric?**
-    Institutional Part A outpatient claims (`3. Part A Excluding Inpatient Hospital PPS`) carry multiple service-line rows per `claim_control_number`. Separately, CERT PUF counts are unweighted sample review outcomes measuring billing/documentation/medical-necessity compliance—never weighted national dollar rates and never proof of fraud.
+12. **In the CMS CERT 2025 file, why are there `163,940` rows across `37,581` distinct claims (with `1,400` claims appearing across multiple decision/error combinations) — and why isn’t "Insufficient Documentation" a fraud metric?**
+    Institutional Part A outpatient claims (`3. Part A Excluding Inpatient Hospital PPS`) carry multiple service-line rows per `claim_control_number`. The `1,400` figure measures distinct claims that carry multiple `(review_decision, error_code)` combinations across lines, not every multi-line claim. Separately, CERT PUF counts are unweighted sample review outcomes measuring billing/documentation/medical-necessity compliance—never weighted national dollar rates and never proof of fraud. Any `837 → 835 / EFT / EOB` example in `reconciliation_6_hospital_costs_and_cert.md` is explicitly illustrative, not real patient data.
 
 ---
 
 ### Part 5 — Reconciliation #7: Hospital Service Area Catchment (`M2`, 2025)
 
-13. **Why can’t you infer "all-patient market share" or replace `*` with `5` in Hospital Service Area (`M2`)?**
-    HSA covers **Medicare FFS inpatient stays only** (excluding commercial, Medicaid/TennCare, Medicare Advantage, and outpatient volume). ZIPs with `<11` cases are masked with `*` by CMS (`1,421 / 1,717` feeder ZIP rows at Vanderbilt), so keeping them `NULL` avoids inventing case counts for those ZIPs—and `89.5%` visible Tennessee origin (ZIP3 `370`–`385`; `386`–`389` are Mississippi) at Vanderbilt vs. `99.8%–100.0%` at Maury/Williamson shows regional tertiary draw without overclaiming all-payer market share.
+13. **Why can’t you infer "all-patient market share" or replace `*` with `5` in Hospital Service Area (`M2`), and how is Tennessee patient origin bounded?**
+    HSA covers **Medicare FFS inpatient stays only** (excluding commercial, Medicaid/TennCare, Medicare Advantage, and outpatient volume). ZIPs with `<11` cases are masked with `*` by CMS (`1,421 / 1,717` feeder ZIP rows at Vanderbilt), so keeping them `NULL` prevents inventing values for unknown suppressed counts (each suppressed row represents between `1` and `10` cases, so the true suppressed sum cannot be determined from this release). Using USPS ZIP3 prefixes `370–385` for Tennessee—excluding Mississippi prefixes `386–389`—Vanderbilt's visible TN ZIP3 origin share is `89.5%` (`15,722 / 17,563` visible cases) vs. `99.8%–100.0%` at Maury/Williamson, reflecting regional tertiary draw without claiming all-payer market share. ZIP3 prefix matching is an approximation and does not resolve rare cross-state boundary ZIPs.
