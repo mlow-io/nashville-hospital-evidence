@@ -8,5 +8,6 @@ data/raw/*.json
 data/raw/archives/*.zip
 data/raw/finance/
 data/raw/catchment/
+data/raw/mrf/
 outputs/*.sqlite3
 !outputs/.gitkeep

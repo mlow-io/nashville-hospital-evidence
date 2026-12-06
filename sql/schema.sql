@@ -168,3 +168,41 @@ CREATE TABLE IF NOT EXISTS hospital_service_area_2025 (
     is_suppressed INTEGER NOT NULL,
     PRIMARY KEY (ccn, zip_cd_of_residence)
 );
+
+CREATE TABLE IF NOT EXISTS mrf_access_audit (
+    ccn TEXT PRIMARY KEY REFERENCES facility_attributes(facility_id),
+    hospital_name TEXT NOT NULL,
+    cms_hpt_url TEXT NOT NULL,
+    cms_hpt_status TEXT NOT NULL,
+    resolved_mrf_url TEXT,
+    mrf_access_status TEXT NOT NULL,
+    schema_format TEXT,
+    cms_version TEXT,
+    last_updated_on TEXT,
+    streamed_bytes INTEGER NOT NULL,
+    streamed_sha256 TEXT,
+    rows_scanned INTEGER NOT NULL,
+    retained_rows INTEGER NOT NULL,
+    compliance_note TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mrf_standard_charges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ccn TEXT NOT NULL REFERENCES facility_attributes(facility_id),
+    code TEXT NOT NULL,
+    code_type TEXT NOT NULL,
+    description TEXT NOT NULL,
+    billing_class TEXT NOT NULL,
+    setting TEXT NOT NULL,
+    modifiers TEXT NOT NULL,
+    payer_name TEXT NOT NULL,
+    plan_name TEXT NOT NULL,
+    gross_charge REAL,
+    discounted_cash REAL,
+    negotiated_dollar REAL,
+    negotiated_percentage REAL,
+    estimated_amount REAL,
+    methodology TEXT NOT NULL,
+    is_sentinel_price INTEGER NOT NULL,
+    missing_estimate_for_pct INTEGER NOT NULL
+);

@@ -21,6 +21,7 @@ An auditable SQLite, SQL, Python, and 9-tab Excel reporting package built on pin
 3. **Medicare Inpatient Charge vs. Payment (2024 MS-DRGs):** Computes discharge-weighted hospital averages across `709` Nashville DRG rows, exposes why unweighted averages distort totals (by `$19,995.73` per stay at TriStar Centennial alone), and separates chargemaster list prices from actual Medicare FFS payments.
 4. **Hospital Cost Reports (HCRIS `2022–2024`) & CMS CERT Payment Integrity (RY 2025):** Adds 15 all-payer hospital cost-report rows (`calendar_aligned` vs. `fiscal_year_offset` guardrails; gross charges vs. contractual allowances vs. net patient revenue vs. net income) alongside RY 2025 CERT unweighted sample claim lines vs. distinct claims (`163,940` lines across `37,581` distinct claims) and an explicitly illustrative `837 → 835 / EFT / EOB` ledger.
 5. **Medicare Hospital Catchment (CMS Hospital Service Area 2025):** Maps `4,324` patient-ZIP origin rows across the 5 Nashville CCNs, preserving `*` (`<11` cases) suppression and blank ZIPs as `NULL`, and using USPS ZIP3 `370–385` (excluding Mississippi `386–389`; rare cross-border ZIPs unresolved by ZIP3) to distinguish regional referral hubs from local community catchment.
+6. **Hospital Price Transparency (`45 CFR §180.50` CMS 3.0 MRF Audit):** Probes all 5 Nashville `cms-hpt.txt` manifests, streams `362.7 MB` of public CMS 3.0 Tall (`Vanderbilt`) and Wide (`Williamson`) CSVs into a filtered extract (`5,830` rows across 12 shoppable CPT/HCPCS & MS-DRG codes) without storing raw multi-hundred-MB files on disk, separates percentage-of-charge rows from fixed dollar negotiated rates (`$`), flags sentinel values and broken/gated `cms-hpt.txt` links (`Ascension` HTTP `404`, `TriStar`/`Maury` anti-bot/`403`), and joins inpatient MS-DRG commercial rates against 2024 CMS Medicare FFS payments (`1.86x–2.09x` at Vanderbilt).
 
 ## Quickstart
 
@@ -33,12 +34,14 @@ PYTHONPATH=src python3 -m nashville_ed.fetch data/raw
 PYTHONPATH=src python3 -m nashville_ed.fetch_extended data/raw
 PYTHONPATH=src python3 -m nashville_ed.fetch_finance data/raw outputs
 PYTHONPATH=src python3 -m nashville_ed.fetch_catchment data/raw outputs
+PYTHONPATH=src python3 -m nashville_ed.fetch_mrf data/raw outputs
 
-# 2. Build brief, SQLite warehouse, 9-tab Excel workbook, and Markdown reconciliations
+# 2. Build brief, SQLite warehouse, 10-tab Excel workbook, and Markdown reconciliations
 PYTHONPATH=src python3 -m nashville_ed.build_brief data/raw outputs
 PYTHONPATH=src python3 -m nashville_ed.build_pack .
 PYTHONPATH=src python3 -m nashville_ed.build_finance_pack .
 PYTHONPATH=src python3 -m nashville_ed.build_catchment .
+PYTHONPATH=src python3 -m nashville_ed.build_mrf_pack .
 
 # 3. Verify reference rows, sparse archives, HCRIS/CERT/HSA guards, SQL-to-Excel parity, and mutation tests
 PYTHONPATH=src python3 -m pytest -v
@@ -51,4 +54,5 @@ PYTHONPATH=src python3 -m pytest -v
 - [`outputs/reconciliation_5_charge_vs_payment.md`](outputs/reconciliation_5_charge_vs_payment.md) — Discharge-weighted Inpatient Charge vs. Payment report
 - [`outputs/reconciliation_6_hospital_costs_and_cert.md`](outputs/reconciliation_6_hospital_costs_and_cert.md) — HCRIS all-payer hospital finance (`2022–2024`), RY 2025 CERT error categories, & illustrative `837/835` math
 - [`outputs/reconciliation_7_hospital_catchment.md`](outputs/reconciliation_7_hospital_catchment.md) — 2025 CMS Hospital Service Area Medicare FFS catchment & `<11` suppression report
+- [`outputs/reconciliation_8_hospital_price_transparency.md`](outputs/reconciliation_8_hospital_price_transparency.md) — CMS `45 CFR §180.50` MRF accessibility, sentinel audit, & Commercial-to-Medicare multiples
 - [`outputs/nashville_ed_brief.md`](outputs/nashville_ed_brief.md) · [`sql/reporting_queries.sql`](sql/reporting_queries.sql) · [`METHODOLOGY.md`](METHODOLOGY.md)

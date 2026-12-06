@@ -189,3 +189,84 @@ SELECT ccn, facility_name, rn AS zip_rank, zip_cd_of_residence, parsed_total_cas
 FROM ranked
 WHERE rn <= 5
 ORDER BY ccn, zip_rank;
+
+-- name: mrf_access_and_compliance_audit
+-- CMS 45 CFR 180.50 MRF discovery, accessibility, and data-quality audit across all 5 Nashville hospitals
+SELECT
+    a.ccn,
+    f.facility_name,
+    a.cms_hpt_status,
+    a.mrf_access_status,
+    a.schema_format,
+    a.cms_version,
+    a.last_updated_on,
+    ROUND(a.streamed_bytes / 1048576.0, 1) AS streamed_mb,
+    a.retained_rows,
+    COALESCE(SUM(CASE WHEN c.is_sentinel_price = 1 THEN 1 ELSE 0 END), 0) AS sentinel_rows,
+    COALESCE(SUM(CASE WHEN c.missing_estimate_for_pct = 1 THEN 1 ELSE 0 END), 0) AS pct_missing_estimate_rows,
+    a.compliance_note
+FROM mrf_access_audit a
+JOIN facility_attributes f ON f.facility_id = a.ccn
+LEFT JOIN mrf_standard_charges c ON c.ccn = a.ccn
+GROUP BY
+    a.ccn, f.facility_name, a.cms_hpt_status, a.mrf_access_status,
+    a.schema_format, a.cms_version, a.last_updated_on, a.streamed_bytes,
+    a.retained_rows, a.compliance_note
+ORDER BY a.ccn;
+
+-- name: mrf_shoppable_summary
+-- Separates gross, discounted cash, dollar negotiated rates, and percentage methodologies (never averages % with $)
+SELECT
+    c.ccn,
+    f.facility_name,
+    c.code,
+    c.code_type,
+    c.billing_class,
+    MIN(c.description) AS description,
+    c.setting,
+    ROUND(AVG(CASE WHEN c.gross_charge > 1.0 THEN c.gross_charge END), 2) AS avg_gross_charge,
+    ROUND(AVG(CASE WHEN c.discounted_cash > 1.0 THEN c.discounted_cash END), 2) AS avg_discounted_cash,
+    COUNT(CASE WHEN c.negotiated_dollar IS NOT NULL AND c.negotiated_dollar > 1.0 THEN 1 END) AS dollar_plan_rows,
+    ROUND(MIN(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END), 2) AS min_negotiated_dollar,
+    ROUND(AVG(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END), 2) AS mean_negotiated_dollar,
+    ROUND(MAX(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END), 2) AS max_negotiated_dollar,
+    COUNT(CASE WHEN c.negotiated_percentage IS NOT NULL THEN 1 END) AS pct_plan_rows,
+    ROUND(AVG(c.negotiated_percentage), 1) AS mean_negotiated_pct,
+    SUM(c.is_sentinel_price) AS sentinel_rows
+FROM mrf_standard_charges c
+JOIN facility_attributes f ON f.facility_id = c.ccn
+GROUP BY c.ccn, f.facility_name, c.code, c.code_type, c.billing_class, c.setting
+ORDER BY c.code_type, c.code, c.ccn, c.billing_class, c.setting;
+
+-- name: mrf_commercial_vs_medicare_drg
+-- Joins MRF MS-DRG dollar rates to 2024 CMS Medicare FFS Inpatient payments to compute Commercial-to-Medicare multiples
+SELECT
+    d.ccn,
+    f.facility_name,
+    d.drg_cd,
+    d.drg_desc,
+    d.tot_dschrgs AS medicare_2024_discharges,
+    ROUND(d.avg_mdcr_pymt_amt, 2) AS medicare_2024_avg_payment,
+    ROUND(d.avg_tot_pymt_amt, 2) AS medicare_2024_total_payment,
+    ROUND(d.avg_submtd_cvrd_chrg, 2) AS medicare_2024_avg_charge,
+    COUNT(CASE WHEN c.negotiated_dollar IS NOT NULL AND c.negotiated_dollar > 1.0 THEN 1 END) AS commercial_dollar_plans,
+    ROUND(MIN(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END), 2) AS min_commercial_dollar,
+    ROUND(AVG(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END), 2) AS avg_commercial_dollar,
+    ROUND(MAX(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END), 2) AS max_commercial_dollar,
+    ROUND(
+        AVG(CASE WHEN c.negotiated_dollar > 1.0 THEN c.negotiated_dollar END)
+        / NULLIF(d.avg_mdcr_pymt_amt, 0),
+        2
+    ) AS commercial_to_medicare_multiple
+FROM inpatient_drg_2024 d
+JOIN facility_attributes f ON f.facility_id = d.ccn
+LEFT JOIN mrf_standard_charges c
+    ON c.ccn = d.ccn
+   AND c.code_type = 'MS-DRG'
+   AND c.code = LTRIM(d.drg_cd, '0')
+WHERE d.ccn IN (SELECT ccn FROM mrf_access_audit WHERE retained_rows > 0)
+  AND LTRIM(d.drg_cd, '0') IN ('291', '460', '470', '871')
+GROUP BY
+    d.ccn, f.facility_name, d.drg_cd, d.drg_desc,
+    d.tot_dschrgs, d.avg_mdcr_pymt_amt, d.avg_tot_pymt_amt, d.avg_submtd_cvrd_chrg
+ORDER BY d.drg_cd, d.ccn;
